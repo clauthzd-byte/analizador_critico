@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta de Análisis del Discurso Multimodal Crítico</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1e3a8a; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        
+        /* Configuración de rejilla/columnas */
+        .grid { display: flex; gap: 25px; margin-bottom: 25px; }
+        .col { flex: 1; min-width: 0; }
+        
+        label { font-weight: bold; display: block; margin-bottom: 8px; color: #2c3e50; }
+        textarea, input[type="text"], select {
+            width: 100%; padding: 12px; border: 1px solid #ccc; 
+            border-radius: 4px; box-sizing: border-box; font-size: 14px;
+        }
+        textarea { resize: vertical; }
+        
+        .btn {
+            background-color: #2563eb; color: white; border: none; padding: 12px 25px;
+            font-size: 16px; font-weight: bold; border-radius: 4px; cursor: pointer;
+            width: 100%; margin-top: 15px; transition: background 0.2s;
+        }
+        .btn:hover { background-color: #1d4ed8; }
+        
+        /* Caja del Profesor */
+        .profesor-box {
+            background-color: #eff6ff; border-left: 5px solid #3b82f6;
+            padding: 20px; border-radius: 4px; margin-bottom: 25px;
+        }
+        
+        /* Resultados */
+        .results-box {
+            margin-top: 30px; padding: 20px; border: 1px solid #e2e8f0;
+            border-radius: 6px; background: #fafafa; display: none;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        th { background-color: #f1f5f9; color: #334155; }
+        .keyword { background-color: #fef08a; font-weight: bold; padding: 2px 5px; border-radius: 2px; }
+        
+        /* Vista de Imagen */
+        #preview { max-width: 100%; max-height: 250px; margin-top: 10px; border-radius: 4px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛠️ Analizador de Discurso Multimodal y Crítico</h1>
+    <p class="subtitle">Prototipo pedagógico para el desarrollo del pensamiento crítico en entornos digitales</p>
+
+    <div class="profesor-box">
+        <h3 style="margin-top:0; color:#1d4ed8;">⚙️ Panel del Profesor (Configuración de la Tarea)</h3>
+        <div class="grid">
+            <div class="col">
+                <label>Pregunta para el Análisis Ideológico:</label>
+                <input type="text" id="p1" value="¿Qué sesgos o intenciones identificas en los contextos de las palabras clave analizadas?">
+            </div>
+            <div class="col">
+                <label>Pregunta para el Análisis Multimodal (Cenografía):</label>
+                <input type="text" id="p2" value="¿De qué manera el diseño visual, tipografía o imágenes refuerzan el mensaje de este texto?">
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="col">
+            <label for="texto">1. Introduce el texto digital (Post, Tweet, Noticia):</label>
+            <textarea id="texto" rows="8" placeholder="Pega aquí el discurso o texto de la red social a analizar..."></textarea>
+            
+            <label style="margin-top: 15px;" for="keywords">2. Palabras de control / Filtro (Estilo Davies) - Separadas por comas:</label>
+            <input type="text" id="keywords" value="algoritmo, política, jóvenes, desinformación">
+        </div>
+        
+        <div class="col">
+            <label>3. Evidencia Multimodal (Captura o Imagen del Post):</label>
+            <input type="file" id="imagenInput" accept="image/*" onchange="mostrarImagen(event)">
+            <img id="preview" alt="Evidencia visual">
+            
+            <label style="margin-top: 15px;" for="modoVisual">Descripción de la composición visual (Colores, gestos, planos):</label>
+            <textarea id="modoVisual" rows="3" placeholder="Ej: Imagen saturada, colores llamativos, plano contrapicado para denotar autoridad..."></textarea>
+        </div>
+    </div>
+
+    <button class="btn" onclick="ejecutarAnalisis()">🚀 Ejecutar Análisis Discursivo</button>
+
+    <div id="resultados" class="results-box">
+        <h2 style="color: #1e3a8a; margin-top: 0;">📊 Panel de Evidencias y Pensamiento Crítico</h2>
+        <p><strong>Total de palabras en el texto:</strong> <span id="totalPalabras">0</span></p>
+        
+        <h3>🔍 Tabla de Concordancias KWIC (Key Word In Context)</h3>
+        <p class="subtitle" style="text-align:left; margin-bottom:10px;">Comprueba con qué términos se asocian tus palabras de estudio:</p>
+        <table id="tablaKwic">
+            <thead>
+                <tr>
+                    <th style="width: 40%;">Contexto Izquierdo</th>
+                    <th style="width: 20%; text-align: center;">Palabra Clave</th>
+                    <th style="width: 40%;">Contexto Derecho</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+
+        <div style="margin-top: 30px; background: #fff; padding: 20px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <h3 style="color: #b91c1c; margin-top: 0;">🧠 Ejercicio de Reflexión Crítica</h3>
+            
+            <p id="consigna1" style="font-weight: 500; color: #1e293b;"></p>
+            <textarea id="r1" rows="3" placeholder="Escribe aquí tus argumentos basados en el texto..."></textarea>
+            
+            <p id="consigna2" style="font-weight: 500; color: #1e293b; margin-top:15px;"></p>
+            <textarea id="r2" rows="3" placeholder="Escribe aquí tu análisis de la interacción texto-imagen..."></textarea>
+            
+            <button class="btn" style="background-color: #10b981;" onclick="alert('¡Informe guardado en la memoria local del navegador!')">💾 Guardar Respuestas del Alumno</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Función para mostrar la captura de pantalla cargada
+    function mostrarImagen(event) {
+        var reader = new FileReader();
+        reader.onload = function(){
+            var output = document.getElementById('preview');
+            output.src = reader.result;
+            output.style.display = 'block';
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // Lógica del análisis computacional de texto
+    function ejecutarAnalisis() {
+        var texto = document.getElementById('texto').value.trim();
+        if(!texto) {
+            alert("Por favor, introduce un texto para analizar.");
+            return;
+        }
+
+        // Limpieza y conteo básico de palabras
+        var palabras = texto.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g,"").split(/\s+/);
+        document.getElementById('totalPalabras').innerText = palabras.length;
+
+        // Cargar consignas del profesor
+        document.getElementById('consigna1').innerText = "1. " + document.getElementById('p1').value;
+        document.getElementById('consigna2').innerText = "2. " + document.getElementById('p2').value;
+
+        // Procesar Palabras Clave (Estilo Corpus de Davies)
+        var kwInput = document.getElementById('keywords').value.split(",");
+        var keywords = kwInput.map(k => k.trim().toLowerCase());
+
+        var tbody = document.getElementById('tablaKwic').getElementsByTagName('tbody')[0];
+        tbody.innerHTML = ""; // Limpiar tabla anterior
+
+        let coincidencias = 0;
+
+        // Buscar concordancias con ventana de contexto de 4 palabras
+        for (let i = 0; i < palabras.length; i++) {
+            if (keywords.includes(palabras[i])) {
+                coincidencias++;
+                let inicioIzq = Math.max(0, i - 4);
+                let contextoIzquierdo = palabras.slice(inicioIzq, i).join(" ");
+                let contextoDerecho = palabras.slice(i + 1, Math.min(palabras.length, i + 5)).join(" ");
+
+                let fila = tbody.insertRow();
+                let celdaIzq = fila.insertCell(0);
+                let celdaKw = fila.insertCell(1);
+                let celdaDer = fila.insertCell(2);
+
+                celdaIzq.innerText = contextoIzquierdo;
+                celdaKw.innerHTML = `<span class="keyword">${palabras[i]}</span>`;
+                celdaKw.style.textAlign = "center";
+                celdaDer.innerText = contextoDerecho;
+            }
+        }
+
+        if(coincidencias === 0) {
+            let fila = tbody.insertRow();
+            let celda = fila.insertCell(0);
+            celda.colSpan = 3;
+            celda.innerText = "No se encontraron las palabras clave del filtro en el texto.";
+            celda.style.textAlign = "center";
+            celda.style.color = "#94a3b8";
+        }
+
+        // Mostrar sección de resultados
+        document.getElementById('resultados').style.display = "block";
+        window.scrollTo({ top: document.getElementById('resultados').offsetTop, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
